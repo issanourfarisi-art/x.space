@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#eef3fb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>روبوت التداول</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--ink:#17203a;--mute:#8a94ad;--green:#16a34a;--blue:#2563eb;--dark:#1b2238;--red:#dc2626;--orange:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif}
+#app{max-width:480px;margin:auto;height:100%;display:flex;flex-direction:column;position:relative}
+main{flex:1;overflow-y:auto;padding:14px 14px 100px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.top h1{margin:0;font-size:18px;letter-spacing:1px;text-align:center}
+.top small{display:block;color:var(--mute);font-size:11px;font-weight:400}
+.ib{width:36px;height:36px;border-radius:12px;background:var(--card);border:0;box-shadow:0 2px 8px #1b223812;font-size:16px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pill{padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.o{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#fff}
+.ok{background:#dcfce7;color:#166534;border-radius:12px;padding:8px 12px;font-size:12px;text-align:center;margin:10px 0;font-weight:600}
+.hero{background:linear-gradient(135deg,#1b2238,#0d1224 60%,#1d2b52);color:#fff;border-radius:22px;padding:16px;box-shadow:0 10px 24px #1b223833}
+.hero .t{display:flex;align-items:center;justify-content:space-between}
+.avatar{width:54px;height:54px;border-radius:50%;background:#e6eefc;display:grid;place-items:center;font-size:28px}
+.bal{font-family:ui-monospace,Menlo,monospace;font-size:28px;font-weight:800;direction:ltr}
+.lbl{font-size:12px;color:#aab4d0}
+.badge{display:inline-block;background:#e8eefc;color:#1b2238;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;margin-top:6px}
+.badge i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-inline-start:4px}
+.badge.off i{background:var(--red)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mini div{background:#f4f7fd;color:var(--ink);border-radius:12px;padding:8px;text-align:center}
+.mini b{display:block;font-size:14px;direction:ltr}
+.mini span{font-size:10px;color:var(--mute)}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-top:12px;box-shadow:0 4px 16px #1b22380d}
+.price{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;color:var(--blue);direction:ltr}
+.price.dn{color:var(--red)}
+.sub{font-size:11px;color:var(--mute)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn{border:0;border-radius:16px;padding:14px 8px;color:#fff;font-weight:800;font-size:15px;font-family:inherit}
+.btn small{display:block;font-weight:500;font-size:11px;opacity:.85;margin-top:2px}
+.go{background:linear-gradient(180deg,#22c55e,#16a34a);box-shadow:0 6px 14px #16a34a44}
+.stop{background:linear-gradient(180deg,#2b3452,#1b2238)}
+.btn:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stats div{background:var(--card);border-radius:16px;padding:10px 4px;text-align:center;box-shadow:0 4px 12px #1b22380a}
+.stats em{font-style:normal;font-size:18px;display:block}
+.stats b{display:block;font-size:13px;margin-top:2px;direction:ltr}
+.stats span{font-size:10px;color:var(--mute)}
+.pos{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eef0f6;padding:10px 0;gap:6px}
+.pos:first-of-type{border-top:0}
+.sym{font-weight:800;font-size:14px}
+.tag{font-size:10px;font-weight:800;color:#fff;padding:2px 7px;border-radius:6px;margin-inline-start:4px}
+.tag.buy{background:var(--blue)}.tag.sell{background:var(--red)}
+.pl{font-weight:800;direction:ltr}
+.up{color:var(--green)}.dn{color:var(--red)}
+.cl{border:1px solid #dbe3f5;background:#f4f7fd;color:var(--blue);border-radius:8px;font-size:11px;padding:3px 8px;font-family:inherit}
+nav{position:absolute;bottom:0;inset-inline:0;background:#fffffff2;backdrop-filter:blur(12px);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -6px 20px #1b22381a}
+nav button{border:0;background:none;color:var(--mute);font-family:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{color:var(--blue);font-weight:800}
+nav .mid span{background:var(--blue);color:#fff;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-top:-26px;box-shadow:0 6px 16px #2563eb66;font-size:22px}
+h2{font-size:16px;margin:4px 0 10px}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border-radius:12px;border:1px solid #dbe3f5;font-size:15px;font-family:inherit;background:#fff}
+.hide{display:none}
+.empty{text-align:center;color:var(--mute);padding:18px;font-size:13px}
+.note{font-size:11px;color:var(--mute);text-align:center;margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app">
+<main id="main"></main>
+<nav id="nav"></nav>
+</div>
+<script>
+let P=""; try{P=localStorage.getItem("p")||""}catch(e){}
+let msym="", D=null, tab="home", err="", form=false, busyAct=false;
+const f=(n,d=2)=>Number(n||0).toFixed(d);
+const fp=n=>{n=Number(n);return n>=500?n.toFixed(2):n>=20?n.toFixed(3):n.toFixed(5)};
+const sg=n=>(n>=0?"+$":"-$")+f(Math.abs(n));
+const $=id=>document.getElementById(id);
+async function api(p,body){
+  const r=await fetch("/api/"+p,{method:body!==undefined?"POST":"GET",headers:{"x-pass":P,"content-type":"application/json"},body:body!==undefined?JSON.stringify(body):undefined});
+  if(r.status===401){P="";try{localStorage.removeItem("p")}catch(e){};D=null;render();throw new Error("الرمز غلط")}
+  const j=await r.json(); if(!r.ok)throw new Error(j.error||"خطأ"); return j;
+}
+async function act(p,body){ if(busyAct)return; busyAct=true; try{await api(p,body||{});await poll()}catch(e){alert(e.message)} busyAct=false }
+async function poll(){ if(!P)return; try{D=await api("status");err=""}catch(e){err=e.message} if(tab==="home"||tab==="trade"||tab==="history"||!D||!D.linked) render(true) }
+setInterval(poll,2000);
+
+function login(){return `<div class="card" style="margin-top:60px;text-align:center"><div style="font-size:46px">🤖</div><h2>روبوت التداول</h2><label>رمز الدخول للتطبيق</label><input type="password" id="pw" placeholder="الرمز اللي حطيته في السيرفر"><div class="btns"><button class="btn go" style="grid-column:1/3" onclick="doLogin()">دخول</button></div><div class="sub" style="margin-top:8px">${err}</div></div>`}
+async function doLogin(){P=$("pw").value;try{localStorage.setItem("p",P)}catch(e){} await poll(); render()}
+function linkView(){return `<h2>ربط حساب MT5</h2><div class="card"><div class="sub" style="line-height:1.7">الباسورد يروح مباشرة لخدمة الربط ولا ينحفظ في التطبيق. استخدم <b>الباسورد الرئيسي (Master)</b> عشان يقدر يتداول.</div>
+<label>رقم الحساب (Login)</label><input id="lg" inputmode="numeric" placeholder="مثال: 8194021">
+<label>الباسورد</label><input id="ps" type="password">
+<label>اسم السيرفر</label><input id="sv" placeholder="مثال: Exness-MT5Real9">
+<div class="btns"><button class="btn go" style="grid-column:1/3" id="lbtn" onclick="doLink()">ربط الحساب</button></div><div class="sub" id="lmsg" style="margin-top:8px"></div></div>`}
+async function doLink(){ $("lbtn").disabled=true;$("lmsg").textContent="جاري الربط... ممكن ياخذ دقيقة"; try{await api("link",{login:$("lg").value,password:$("ps").value,server:$("sv").value});await poll();render()}catch(e){$("lmsg").textContent="❌ "+e.message;$("lbtn").disabled=false} }
+
+function tposHtml(s){return `<b>الصفقات المفتوحة (${s.positions.length})</b>${s.positions.map(posRow).join("")||'<div class="empty">لا توجد صفقات</div>'}`}
+function posRow(p){return `<div class="pos"><div class="pl ${p.profit>=0?"up":"dn"}">${sg(p.profit)}<br><button class="cl" onclick="if(confirm('إغلاق الصفقة؟'))act('close',{id:'${p.id}'})">إغلاق</button></div>
+<div style="direction:ltr;text-align:center;font-size:12px"><b>${f(p.open,3)}</b><div class="sub">→ ${f(p.now,3)}</div></div>
+<div><span class="sym">${p.symbol}</span><span class="tag ${p.type.toLowerCase()}">${p.type}</span><div class="sub">Lot ${p.volume}</div></div></div>`}
+function render(soft){
+  const m=$("main");
+  if(!P){$("nav").style.display="none";m.innerHTML=login();return}
+  if(!D){m.innerHTML='<div class="empty" style="margin-top:80px">جاري التحميل...</div>';return}
+  if(!D.linked){$("nav").style.display="none";if(!soft||!$("lg"))m.innerHTML=linkView();return}
+  $("nav").style.display="";
+  if(soft&&tab==="trade"&&$("tpos")){$("tpos").innerHTML=tposHtml(D);return}
+  const s=D, pct=s.total?Math.round(s.wins/s.total*100):0;
+  const state=!s.connected?"غير متصل":(s.running?"يعمل بنشاط":"متوقف");
+  const dot=s.connected&&s.running;
+  if(tab==="home"){
+    m.innerHTML=`
+    <div class="top"><button class="ib" onclick="go('settings')">⚙️</button><h1>روبوت التداول<small>${s.acct.server} · #${s.acct.login}</small></h1><button class="ib" onclick="poll()">🔄</button></div>
+    ${s.connected?"":`<div class="ok" style="background:#fee2e2;color:#991b1b">⚠️ ${s.error||"جاري الاتصال بالحساب..."}</div>`}
+    <div class="hero"><div class="t"><div class="avatar">🤖</div><div style="text-align:left"><div class="lbl">● رصيد الحساب</div><div class="bal">USD ${f(s.balance)}</div></div></div>
+      <div style="text-align:left;margin-top:6px"><span class="badge ${dot?"":"off"}">الروبوت ${state} <i></i></span></div>
+      <div class="mini"><div><span>● نسبة الربح</span><b>${pct}%</b></div><div><span>أرباح اليوم</span><b>${sg(s.today)}</b></div><div><span>الإكويتي</span><b>$${f(s.equity)}</b></div></div></div>
+    <div class="card"><b>الأسعار المباشرة</b>${s.prices.map(q=>`<div class="pos"><div class="sym">${q.symbol}</div>${q.bid?`<div class="price" style="font-size:20px">${fp((q.bid+q.ask)/2)}</div><div class="sub">سبريد ${fp(q.ask-q.bid)}</div>`:`<div class="sub" style="color:var(--red)">${q.err||"جاري التحميل..."}</div>`}</div>`).join("")}</div>
+    <div class="card"><div class="row"><b>⚡ مربع تشغيل الروبوت</b><span class="badge ${dot?"":"off"}">${s.running?"يعمل الآن":"متوقف"} <i></i></span></div>
+      <div class="btns"><button class="btn stop" onclick="act('stop')" ${s.running?"":"disabled"}>■ إيقاف الروبوت<small>يوقف فتح صفقات جديدة</small></button>
+      <button class="btn go" onclick="act('start')" ${s.running?"disabled":""}>▶ بدء تشغيل الروبوت<small>يتداول عنك تلقائياً</small></button></div>
+      <button class="cl" style="width:100%;margin-top:10px;padding:8px" onclick="if(confirm('إغلاق كل الصفقات المفتوحة؟'))act('closeall')">إغلاق كل الصفقات فوراً</button></div>
+    <div class="stats"><div><em>📈</em><b>${pct}%</b><span>نسبة النجاح</span></div><div><em>🪙</em><b>${s.total}</b><span>الصفقات</span></div><div><em>🗓️</em><b>${sg(s.week)}</b><span>أرباح الأسبوع</span></div><div><em>📊</em><b>${sg(s.today)}</b><span>أرباح اليوم</span></div></div>
+    <div class="card"><div class="row"><b>الصفقات الجارية <span class="sub">(${s.positions.length})</span></b></div>${s.positions.length?s.positions.map(posRow).join(""):'<div class="empty">الروبوت في وضع الاستعداد للصفقات القادمة</div>'}</div>`;
+  }
+  if(tab==="trade"){
+    m.innerHTML=`<h2>تداول يدوي</h2><div class="card"><label>الرمز</label><select id="msym" onchange="msym=this.value">${s.cfg.symbols.map(x=>`<option ${x===msym?"selected":""}>${x}</option>`).join("")}</select><div class="sub" style="margin-top:6px">اللوت ${s.cfg.lot} (يتغير من شاشة الروبوت)</div>
+    <div class="btns"><button class="btn go" onclick="manual('BUY')">شراء BUY</button><button class="btn" style="background:var(--red)" onclick="manual('SELL')">بيع SELL</button></div></div>
+    <div class="card" id="tpos">${tposHtml(s)}</div>`;
+  }
+  if(tab==="history"){
+    m.innerHTML=`<h2>سجل الأحداث</h2><div class="card">${s.log.length?s.log.map(h=>`<div class="pos"><div style="font-size:13px">${h.m}</div><div class="sub" style="direction:ltr">${new Date(h.t).toLocaleTimeString("ar-KW")}</div></div>`).join(""):'<div class="empty">لا يوجد أحداث بعد</div>'}</div>`;
+  }
+  if(tab==="bots" && !soft){
+    const c=s.cfg;
+    m.innerHTML=`<h2>إعدادات الروبوت</h2><div class="card"><div class="sub">الاستراتيجية: سكالبينج على أي رموز تكتبها، يفتح صفقة عند تقاطع متوسطين سريعين، ومع كل صفقة وقف خسارة وهدف ربح. الأرقام بالنسبة المئوية من السعر عشان تصلح لأي رمز.</div>
+    <label>الرموز (افصل بفاصلة، بنفس أسمائها في وسيطك مثل EURUSDm)</label><input id="c_symbols" value="${c.symbols.join(", ")}" style="direction:ltr">
+    <label>حجم اللوت</label><input type="number" step="0.01" id="c_lot" value="${c.lot}">
+    <label>هدف الربح % من السعر</label><input type="number" step="0.005" id="c_tpPct" value="${c.tpPct}">
+    <label>وقف الخسارة % من السعر</label><input type="number" step="0.005" id="c_slPct" value="${c.slPct}">
+    <label>أقصى عدد صفقات مفتوحة (الكل)</label><input type="number" id="c_maxTrades" value="${c.maxTrades}">
+    <label>أقصى صفقات لكل رمز</label><input type="number" id="c_maxPerSymbol" value="${c.maxPerSymbol}">
+    <label>أقصى سبريد % من السعر</label><input type="number" step="0.005" id="c_maxSpreadPct" value="${c.maxSpreadPct}">
+    <label>حد الخسارة اليومي ($) - يوقف الروبوت</label><input type="number" id="c_dailyLoss" value="${c.dailyLoss}">
+    <label>انتظار بين الصفقات لكل رمز (ثواني)</label><input type="number" id="c_cooldown" value="${c.cooldown}">
+    <div class="btns"><button class="btn go" style="grid-column:1/3" onclick="saveCfg()">حفظ</button></div></div>`;
+  }
+  if(tab==="settings" && !soft){
+    m.innerHTML=`<h2>الحساب</h2><div class="card"><b>#${s.acct.login}</b><div class="sub">${s.acct.server}</div>
+    <div class="btns"><button class="btn stop" style="grid-column:1/3" onclick="if(confirm('فصل الحساب؟'))unlinkAcct()">فصل الحساب</button></div>
+    <div class="btns"><button class="btn stop" style="grid-column:1/3;background:#64748b" onclick="logout()">تسجيل خروج</button></div></div>
+    <div class="card"><b>حفظ الربط (للسيرفر المجاني)</b><div class="sub" style="line-height:1.8;direction:ltr;text-align:left;margin-top:6px">ACCOUNT_ID = <b>${s.acct.id}</b><br>REGION = <b>${s.acct.region}</b></div><div class="sub" style="margin-top:6px">انسخهم وحطهم في Environment السيرفر، عشان ما ينمسح ربط حسابك لو السيرفر انعاد تشغيله.</div></div>
+    <p class="note">⚠️ التداول فيه مخاطرة. جرّب على حساب Demo أول.</p>`;
+  }
+  updateNav();
+}
+async function saveCfg(){const b={};["symbols","lot","tpPct","slPct","maxTrades","maxPerSymbol","maxSpreadPct","dailyLoss","cooldown"].forEach(k=>b[k]=$("c_"+k).value);try{await api("settings",b);alert("تم الحفظ ✅");await poll()}catch(e){alert(e.message)}}
+async function unlinkAcct(){await act("unlink");tab="home";render()}
+function logout(){P="";try{localStorage.removeItem("p")}catch(e){};D=null;render()}
+function updateNav(){
+  const items=[["settings","⚙️","الحساب"],["history","🕘","السجل"],["trade","🪙","تداول"],["bots","🤖","الروبوت"],["home","🏠","الرئيسية"]];
+  $("nav").innerHTML=items.map(i=>`<button class="${i[0]==tab?"on":""} ${i[0]=="trade"?"mid":""}" onclick="go('${i[0]}')"><span>${i[1]}</span>${i[2]}</button>`).join("");
+}
+function manual(type){const sy=$("msym").value;msym=sy;if(confirm((type==='BUY'?'شراء ':'بيع ')+sy+'؟'))act('manual',{type,symbol:sy})}
+function go(t){tab=t;render()}
+render(); poll();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
