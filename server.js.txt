@@ -105,6 +105,7 @@ async function api(method, p, opt = {}) {
       return ts(method, p, opt);
     }
     if (e.status === 429) R.nextStepAt = Date.now() + Math.max(5, e.retry || 0) * 1000;
+    log('فشل ' + method + ' ' + p + ' | status=' + (e.status || '') + ' code=' + (e.code || '') + ' | ' + e.message);
     throw new Error(friendly(e));
   }
 }
