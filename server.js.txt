@@ -77,7 +77,7 @@ async function ensureSession(fresh = false, saveCred = false) {
         if (saved && saved.server_known === false) { const e = new Error('unknown server'); e.code = 'unknown_server'; throw e; }
       }
       const body = { account_id: TS_ACCT, magic: 777, label: 'GoldBot' };
-      if (fresh) body.fresh = true;
+      body.fresh = true;
       const s = await ts('POST', '/connect', { auth: 'key', timeout: 70000, body });
       if (!s.token) throw new Error('ما وصل رمز الجلسة من خدمة الربط');
       R.token = s.token;
