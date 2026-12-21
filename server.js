@@ -398,7 +398,7 @@ const HOME_STRATEGY = `<script>
     var target = head || start;
     if (!target) return false;
     var card = target;
-    while (card.parentElement && !(card.textContent.indexOf('بدء تشغيل') > -1 && card.textContent.indexOf('إيقاف الروبوت') > -1 && card.getBoundingClientRect().width > window.innerWidth * 0.7)) card = card.parentElement;
+    while (card.parentElement && !(card.textContent.indexOf('بدء تشغيل') > -1 && card.textContent.indexOf('إيقاف الروبوت') > -1 && card.getBoundingClientRect().width > window.innerWidth * 0.3)) card = card.parentElement;
     if (!card.parentElement) return false;
     var panel = document.createElement('div');
     panel.id = 'strategy-panel'; panel.dir = 'rtl';
