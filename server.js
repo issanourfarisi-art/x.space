@@ -349,6 +349,75 @@ async function setS(s){localStorage.setItem('goldbot_pass',pass.value);try{await
 pass.onchange=load;load();
 </script></body></html>`;
 
+// اختيار الاستراتيجية داخل الشاشة الرئيسية، قبل أزرار التشغيل
+const HOME_STRATEGY = `<script>
+(function(){
+  if (window.__strategyPanel) return; window.__strategyPanel = 1;
+  function savedPass(){
+    var p = localStorage.getItem('goldbot_pass') || '';
+    if (p) return p;
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i) || '';
+      if (/pass/i.test(k)) { p = localStorage.getItem(k) || ''; if (p) return p; }
+    }
+    return '';
+  }
+  async function call(path, body){
+    var input = document.getElementById('sp-pass');
+    var p = (input && input.value) || savedPass();
+    var r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-pass': p, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) throw new Error('bad pass');
+    if (p) localStorage.setItem('goldbot_pass', p);
+    return r.json();
+  }
+  function paint(s){
+    var bv = document.getElementById('sp-video'), be = document.getElementById('sp-ema'), msg = document.getElementById('sp-msg');
+    if (!bv || !be || !msg) return;
+    bv.style.background = s === 'video' ? '#0e5c3a' : '#eef3f8';
+    bv.style.color = s === 'video' ? '#fff' : '#16202b';
+    be.style.background = s === 'ema' ? '#16202b' : '#eef3f8';
+    be.style.color = s === 'ema' ? '#fff' : '#16202b';
+    msg.textContent = 'الشغالة الحين: ' + (s === 'video' ? 'استراتيجية الفيديو' : 'الاستراتيجية القديمة');
+  }
+  async function load(){
+    var input = document.getElementById('sp-pass'), msg = document.getElementById('sp-msg');
+    try { var s = await call('/api/status'); if (input) input.style.display = 'none'; paint(s.cfg.strategy); }
+    catch(e) { if (input) input.style.display = 'block'; if (msg) msg.textContent = 'ادخل كلمة مرور التطبيق هنا مرة وحدة'; }
+  }
+  async function setS(s){
+    var msg = document.getElementById('sp-msg');
+    try { await call('/api/settings', { strategy: s }); paint(s); }
+    catch(e) { if (msg) msg.textContent = 'ما انحفظ الاختيار، تأكد من كلمة المرور'; load(); }
+  }
+  window.__setStrategy = setS; window.__loadStrategy = load;
+  function make(){
+    if (document.getElementById('strategy-panel')) return true;
+    var els = Array.prototype.slice.call(document.querySelectorAll('button,div,section,h1,h2,h3'));
+    var head = els.filter(function(e){ return e.textContent && e.textContent.indexOf('مربع تشغيل الروبوت') > -1 && e.textContent.trim().length < 40; })[0];
+    var start = els.filter(function(e){ return e.tagName === 'BUTTON' && e.textContent.indexOf('بدء تشغيل') > -1; })[0];
+    var target = head || start;
+    if (!target) return false;
+    var card = target;
+    while (card.parentElement && !(card.textContent.indexOf('بدء تشغيل') > -1 && card.textContent.indexOf('إيقاف الروبوت') > -1 && card.getBoundingClientRect().width > window.innerWidth * 0.7)) card = card.parentElement;
+    if (!card.parentElement) return false;
+    var panel = document.createElement('div');
+    panel.id = 'strategy-panel'; panel.dir = 'rtl';
+    panel.style.cssText = 'background:#fff;border-radius:24px;padding:18px;margin:16px;box-shadow:0 4px 18px rgba(0,0,0,.06);font-family:system-ui;text-align:right';
+    panel.innerHTML = '<div style="font-size:20px;font-weight:800;color:#16202b;margin-bottom:12px">اختر الاستراتيجية قبل التشغيل</div>'
+      + '<input id="sp-pass" type="password" placeholder="كلمة مرور التطبيق" onchange="__loadStrategy()" style="display:none;width:100%;box-sizing:border-box;padding:13px;margin-bottom:12px;font-size:16px;border-radius:12px;border:1px solid #ccd6e0">'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      + '<button id="sp-video" onclick="__setStrategy(\'video\')" style="padding:16px 8px;font-size:17px;font-weight:700;border:0;border-radius:16px;background:#eef3f8;color:#16202b">استراتيجية الفيديو</button>'
+      + '<button id="sp-ema" onclick="__setStrategy(\'ema\')" style="padding:16px 8px;font-size:17px;font-weight:700;border:0;border-radius:16px;background:#eef3f8;color:#16202b">الاستراتيجية القديمة</button>'
+      + '</div><div id="sp-msg" style="margin-top:12px;color:#5b6b7c;font-size:15px">جاري تحميل الاختيار...</div>';
+    card.parentElement.insertBefore(panel, card);
+    load();
+    return true;
+  }
+  make();
+  setInterval(make, 1000);
+})();
+</script>`;
+
 http.createServer(async (req, res) => {
   const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
   try {
@@ -378,6 +447,6 @@ http.createServer(async (req, res) => {
     let f = u.pathname === '/' ? '/index.html' : u.pathname; f = path.normalize(f).replace(/^(\.\.[\/\\])+/, '');
     const fp = path.join(__dirname, 'public', f);
     if (!fp.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
-    fs.readFile(fp, (e, d) => { if (e) { res.writeHead(404); return res.end('not found'); } res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream' }); res.end(d); });
+    fs.readFile(fp, (e, d) => { if (e) { res.writeHead(404); return res.end('not found'); } let body = d; const headers = { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream' }; if (f === '/index.html') { headers['cache-control'] = 'no-store'; const html = d.toString('utf8'); body = html.includes('strategy-panel') ? html : (html.includes('</body>') ? html.replace('</body>', HOME_STRATEGY + '</body>') : html + HOME_STRATEGY); } res.writeHead(200, headers); res.end(body); });
   } catch (e) { send(500, { error: e.message }); }
 }).listen(PORT, () => console.log('Gold bot server on :' + PORT));
